@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# XAMPP / local config
+*.log
+
+# Sensitive overrides (if you ever create a local config file)
+includes/db.local.php
+.env
