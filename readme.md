@@ -1,43 +1,61 @@
-# Nexus Intranet – Késztermék modul
+# Nexus Intranet – Multi-Module Inventory Management Application
 
-## Telepítés
-1. Hozz létre egy adatbázist, futtasd a `/sql/init.sql` scriptet!
-2. Másold be a fájlokat a szerverre, állítsd be az adatokat a `/includes/db.php`-ban!
-3. Nyisd meg a `products.php`-t böngészőben.
-4. A CSV export/import és a CRUD végpontok elérhetők a főoldalról.
+A server-rendered intranet application built with procedural PHP, MySQL/PDO, and Bootstrap 5.3.2. Manages products, materials, orders, and Bills of Materials (BOMs).
 
-## Biztonság/jogosultság
-A minták demo célra készültek, autentikáció/jogosultság-kezelés fejleszthető!
+## Requirements
 
-# Nexus Intranet – Rendelés modul
+- PHP 7.4+
+- MySQL 5.7+
+- Apache (e.g. XAMPP)
 
-## Telepítés
-1. Futtasd a rendelés tábla SQL-t az adatbázisban!
-2. Másold be a PHP fájlokat a szerveredre.
-3. `orders.php` betölti a teljes CRUD felületet, CSV export/import is működik.
+## Setup
 
-## Színezés
-- Zöld: teljesen "verschickt/unterwegs"
-- Barna: teljesen "verpackt"
-- Egyéb: nincs extra szín
+1. Create a MySQL database and import the schema:
+   ```sql
+   source sql/init.sql
+   ```
+2. Configure database credentials in `includes/db.php` or via environment variables:
+   - `DB_HOST` (default: `localhost`)
+   - `DB_NAME` (default: `aegisnet`)
+   - `DB_USER` (default: `root`)
+   - `DB_PASS` (default: empty)
+3. Place the files in your web server's document root.
+4. Open `login.php` in your browser.
 
-## Jogosultság
-A demo-ban mindenki szerkeszthet, de autentikáció hozzáadható!
+## Modules
 
-# Nexus Intranet – Alapanyag modul
+### Products
+- Full CRUD interface for finished goods with typed specification columns
+- CSV export and import
+- Accessible via `products.php`
 
-## Telepítés
-1. Futtasd az `init.sql`-t az adatbázisban (ha még nincs)!
-2. Másold be a PHP fájlokat a szerveredre.
-3. Az `materials.php` a teljes CRUD/CSV/kereső felület.
-4. CSV import: minimum a fejlécet és 9 mezőt kell tartalmazzon.
+### Materials
+- Manage raw materials with stock levels, supplier info, and warehouse locations
+- CSV export and import (minimum 9 fields required)
+- Accessible via `materials.php`
 
-## Biztonság
-A minták nyitottak, jogosultság/jelszavas védelem beépíthető.
+### Orders
+- Customer order tracking with status columns: `versendet`, `verpackt`, `in_produktion`, `offen`
+- Row color coding: green = fully shipped, brown = fully packed
+- CSV export and import
+- Accessible via `orders.php`
 
-# Belépés/regisztráció Nexus Intranethez
+### Bill of Materials (BOM)
+- Versioned BOMs linking products to materials with quantities
+- Accessible via the Products module
 
-1. Futtasd a users táblát tartalmazó SQL-t!
-2. Nyisd meg a login.php-t böngészőben.
-3. Sikeres belépés után a főmenü oldalra irányít.
-4. Ha nincs admin: SQL-ből hozz létre admin jogú user-t!
+## Authentication
+
+- Session-based login with role support (`user`, `admin`)
+- All mutating endpoints are protected by CSRF token validation
+- To create the first admin user, insert directly via SQL:
+  ```sql
+  INSERT INTO users (username, password_hash, role)
+  VALUES ('admin', '<bcrypt_hash>', 'admin');
+  ```
+
+## Security
+
+- All database queries use PDO prepared statements
+- Passwords hashed with `password_hash` / `password_verify`
+- Output escaped with `htmlspecialchars()` throughout
